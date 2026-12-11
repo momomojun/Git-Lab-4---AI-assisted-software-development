@@ -1,4 +1,5 @@
 torch==2.2.2
+numpy<2  # torch 2.2.2 was built against NumPy 1.x
 transformers==4.44.2
 datasets==2.21.0
 peft==0.12.0
