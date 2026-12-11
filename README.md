@@ -71,19 +71,40 @@ After training and evaluation, record your results here:
 
 ```text
 Base Model
-Accuracy: XX%
+Accuracy: 0% (0/6)
 
 Fine-Tuned Model
-Accuracy: XX%
+Accuracy: 0% (0/6)
 ```
 
-Answer briefly:
+Run details: `sshleifer/tiny-gpt2`, LoRA on `c_attn` (r=8, alpha=16,
+dropout=0.05), 1 epoch over the 6 training examples, learning rate 2e-4,
+batch size 2. Only 128 of 102,842 parameters (0.12%) were trainable. The
+training loss stayed at about 10.8 in every step, which is roughly
+ln(50257): the model is still guessing uniformly over the vocabulary.
 
-1. Did fine-tuning improve the results?
-2. Which examples were difficult?
-3. What effect did the training data have?
-4. What would you change in the dataset?
-5. What are the limitations of this experiment?
+1. **Did fine-tuning improve the results?** No. Both models scored 0/6 and
+   produced the same predictions ("stairs" and "factors"), so the adapter
+   did not measurably change the model's behavior.
+2. **Which examples were difficult?** All six. No test example was
+   classified correctly; the model never produced any of the six label
+   words.
+3. **What effect did the training data have?** Very little. Six examples,
+   one per label, seen once each (3 optimizer steps) are not enough signal
+   to move even a small adapter. The pipeline worked end to end, but the
+   data volume was too small to teach the label format.
+4. **What would you change in the dataset?** Add many more examples per
+   label (dozens at least), vary the wording, keep the labels balanced,
+   and hold out a validation split to check for overfitting. Training for
+   more epochs would also help the model learn the "Category: <label>"
+   format.
+5. **What are the limitations of this experiment?** `tiny-gpt2` is a test
+   model with random-quality weights and a hidden size of 2, so it cannot
+   represent the task. The test set has only 6 examples, so a single
+   correct answer moves accuracy by about 17%. Exact-match scoring on the
+   first generated word is strict, and greedy decoding was the only
+   decoding method tried. The results show that the ModelOps workflow
+   runs, not that LoRA works or fails on this task.
 
 The goal is to understand the ModelOps workflow, not to achieve a particular accuracy target.
 
